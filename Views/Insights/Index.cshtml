@@ -1,0 +1,53 @@
+@model InsightsViewModel
+@{
+    ViewData["Title"] = "Insights";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+    <h1 class="mb-0">What your log says</h1>
+    <form asp-action="Index" method="get" class="d-flex gap-2">
+        <select asp-for="Species" name="species" asp-items="Model.SpeciesList" class="form-select" onchange="this.form.submit()">
+            <option value="">All species</option>
+        </select>
+        <noscript><button class="btn btn-outline-primary">Go</button></noscript>
+    </form>
+</div>
+
+@if (Model.Total == 0)
+{
+    <div class="cc-panel">No catches yet. <a asp-controller="Catches" asp-action="Create">Log one</a> and CatchCast will start finding patterns.</div>
+}
+else
+{
+    if (Model.Highlights.Count > 0)
+    {
+        <div class="cc-panel cc-highlight mb-4">
+            <h2 class="h5">Your best conditions @(string.IsNullOrEmpty(Model.Species) ? "" : $"for {Model.Species}")</h2>
+            <ul class="mb-0">
+                @foreach (var h in Model.Highlights) { <li>@h</li> }
+            </ul>
+        </div>
+    }
+
+    <div class="row g-3">
+        @foreach (var g in Model.Groups)
+        {
+            <div class="col-md-6 col-xl-4">
+                <div class="cc-panel h-100">
+                    <h2 class="h6">@g.Title <span class="text-muted fw-normal">(@g.Total catches with data)</span></h2>
+                    @if (g.Buckets.Count == 0)
+                    {
+                        <p class="small text-muted mb-0">No data yet.</p>
+                    }
+                    @foreach (var b in g.Buckets.Take(6))
+                    {
+                        <div class="cc-bar">
+                            <div class="d-flex justify-content-between small"><span>@b.Label</span><span>@b.Count (@b.Percent%)</span></div>
+                            <div class="cc-meter"><div style="width:@(b.Percent)%"></div></div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,45 @@
+@model Offer
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6">
+        <label asp-for="Business" class="form-label"></label>
+        <input asp-for="Business" class="form-control" />
+        <span asp-validation-for="Business" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Category" class="form-label"></label>
+        <input asp-for="Category" class="form-control" list="categoryOptions" />
+        <datalist id="categoryOptions">
+            <option value="Bait shop"></option>
+            <option value="Charter"></option>
+            <option value="Gear store"></option>
+            <option value="Rentals"></option>
+            <option value="Guide"></option>
+        </datalist>
+    </div>
+    <div class="col-12">
+        <label asp-for="Title" class="form-label"></label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Trigger" class="form-label"></label>
+        <select asp-for="Trigger" asp-items="Html.GetEnumSelectList<OfferTrigger>()" class="form-select"></select>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="PromoCode" class="form-label"></label>
+        <input asp-for="PromoCode" class="form-control" />
+    </div>
+    <div class="col-12">
+        <label asp-for="Url" class="form-label"></label>
+        <input asp-for="Url" class="form-control" placeholder="https://..." />
+        <span asp-validation-for="Url" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="Active" class="form-check-input" />
+            <label asp-for="Active" class="form-check-label"></label>
+        </div>
+    </div>
+</div>

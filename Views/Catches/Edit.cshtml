@@ -1,0 +1,41 @@
+@model FishCatch
+@{
+    ViewData["Title"] = "Edit catch";
+    ViewData["FetchDefault"] = false;
+}
+
+<h1>Edit catch</h1>
+
+<form asp-action="Edit" asp-route-id="@Model.Id" method="post" class="cc-panel" style="max-width: 780px">
+    <input type="hidden" asp-for="Id" />
+    <partial name="_Form" model="Model" view-data="ViewData" />
+
+    <details class="mt-3">
+        <summary>NOAA conditions saved with this catch (you can correct them)</summary>
+        <div class="row g-3 mt-1">
+            <div class="col-6 col-md-3"><label asp-for="AirTempF" class="form-label"></label><input asp-for="AirTempF" class="form-control" step="any" /></div>
+            <div class="col-6 col-md-3"><label asp-for="WindMph" class="form-label"></label><input asp-for="WindMph" class="form-control" step="any" /></div>
+            <div class="col-6 col-md-3"><label asp-for="PressureInHg" class="form-label"></label><input asp-for="PressureInHg" class="form-control" step="any" /></div>
+            <div class="col-6 col-md-3"><label asp-for="WaterTempF" class="form-label"></label><input asp-for="WaterTempF" class="form-control" step="any" /></div>
+            <div class="col-6 col-md-3">
+                <label asp-for="PressureTrend" class="form-label"></label>
+                <select asp-for="PressureTrend" class="form-select">
+                    <option value="">Unknown</option><option>Falling</option><option>Steady</option><option>Rising</option>
+                </select>
+            </div>
+            <div class="col-6 col-md-3"><label asp-for="TideStage" class="form-label"></label><input asp-for="TideStage" class="form-control" /></div>
+            <div class="col-md-6"><label asp-for="Sky" class="form-label"></label><input asp-for="Sky" class="form-control" /></div>
+            <input type="hidden" asp-for="NoaaSource" />
+        </div>
+    </details>
+
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <partial name="_FormScripts" />
+}

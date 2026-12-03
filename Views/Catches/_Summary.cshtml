@@ -1,0 +1,17 @@
+@model FishCatch
+
+<dl class="row cc-panel mx-0">
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Species)</dt><dd class="col-sm-8">@Model.Species @(Model.Released ? "(released)" : "")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.CaughtAt)</dt><dd class="col-sm-8">@Model.CaughtAt.ToString("dddd, MMM d, yyyy h:mm tt")</dd>
+    <dt class="col-sm-4">Size</dt><dd class="col-sm-8">@(Model.WeightLb is null ? "-" : $"{Model.WeightLb:0.#} lb") / @(Model.LengthIn is null ? "-" : $"{Model.LengthIn:0.#} in")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Bait)</dt><dd class="col-sm-8">@Model.Bait</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.SpotName)</dt><dd class="col-sm-8">@Model.SpotName (@Model.Latitude, @Model.Longitude) @(Model.Freshwater ? "freshwater" : "")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Notes)</dt><dd class="col-sm-8">@Model.Notes</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.AirTempF)</dt><dd class="col-sm-8">@($"{Model.AirTempF:0.#}")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.WindMph)</dt><dd class="col-sm-8">@($"{Model.WindMph:0.#}")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.PressureInHg)</dt><dd class="col-sm-8">@($"{Model.PressureInHg:0.00}") @Model.PressureTrend</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.Sky)</dt><dd class="col-sm-8">@Model.Sky</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.WaterTempF)</dt><dd class="col-sm-8">@($"{Model.WaterTempF:0.#}")</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.TideStage)</dt><dd class="col-sm-8">@Model.TideStage</dd>
+    <dt class="col-sm-4">@Html.DisplayNameFor(m => m.NoaaSource)</dt><dd class="col-sm-8 small text-muted">@Model.NoaaSource</dd>
+</dl>

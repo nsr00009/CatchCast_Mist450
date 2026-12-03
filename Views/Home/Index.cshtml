@@ -1,0 +1,19 @@
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="cc-hero">
+    <h1>CatchCast</h1>
+    <p class="lead">Log every fish you catch. CatchCast attaches the NOAA weather, barometer, water temperature and tide, then shows you the conditions you catch the most fish in.</p>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-light btn-lg" asp-controller="Catches" asp-action="Create">Log a catch</a>
+        <a class="btn btn-outline-light btn-lg" asp-controller="Conditions" asp-action="Index">Check conditions</a>
+    </div>
+</div>
+
+<div class="row g-3 mt-2">
+    <div class="col-md-3"><a class="cc-panel cc-link" asp-controller="Catches" asp-action="Index"><strong>Catch log</strong><span>Add, edit, delete and search your catches</span></a></div>
+    <div class="col-md-3"><a class="cc-panel cc-link" asp-controller="Conditions" asp-action="Index"><strong>Conditions</strong><span>7-day fishing score, tides and alerts</span></a></div>
+    <div class="col-md-3"><a class="cc-panel cc-link" asp-controller="Insights" asp-action="Index"><strong>Insights</strong><span>Your best tide, barometer and bait</span></a></div>
+    <div class="col-md-3"><a class="cc-panel cc-link" asp-controller="Offers" asp-action="Index"><strong>Partners</strong><span>Local businesses shown when weather matches</span></a></div>
+</div>

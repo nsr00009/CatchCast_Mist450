@@ -1,0 +1,11 @@
+# Visual Studio and build output
+.vs/
+bin/
+obj/
+*.user
+*.suo
+
+# Local database (the app recreates it with sample data on first run)
+catchcast.db
+catchcast.db-shm
+catchcast.db-wal

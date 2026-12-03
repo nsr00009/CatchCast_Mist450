@@ -1,0 +1,110 @@
+@model CatchListViewModel
+@{
+    ViewData["Title"] = "Catch log";
+    bool filtered = !string.IsNullOrWhiteSpace(Model.SearchString) || !string.IsNullOrEmpty(Model.SpeciesFilter) || Model.ReleasedOnly;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="mb-0">Catch log</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Log a catch</a>
+</div>
+
+@if (TempData["Message"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3 cc-panel">
+    <div class="col-md-5">
+        <label class="form-label" for="SearchString">Search</label>
+        <input asp-for="SearchString" class="form-control" placeholder="Species, bait, spot, notes, sky, tide, barometer..." />
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="SpeciesFilter">Species</label>
+        <select asp-for="SpeciesFilter" asp-items="Model.SpeciesList" class="form-select">
+            <option value="">All</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <label class="form-label" for="Sort">Sort</label>
+        <select asp-for="Sort" class="form-select">
+            <option value="">Newest</option>
+            <option value="oldest">Oldest</option>
+            <option value="heaviest">Heaviest</option>
+            <option value="longest">Longest</option>
+        </select>
+    </div>
+    <div class="col-6 col-md-2">
+        <div class="form-check mb-2">
+            <input asp-for="ReleasedOnly" class="form-check-input" />
+            <label asp-for="ReleasedOnly" class="form-check-label">Released only</label>
+        </div>
+    </div>
+    <div class="col-6 col-md-1 d-grid">
+        <button type="submit" class="btn btn-outline-primary">Search</button>
+    </div>
+</form>
+
+<p class="text-muted">
+    Showing @Model.Catches.Count of @Model.TotalCount catches.
+    @if (filtered) { <a asp-action="Index">Clear search</a> }
+</p>
+
+@if (Model.Catches.Count == 0)
+{
+    <div class="cc-panel text-center py-5">
+        <p class="mb-2">No catches match.</p>
+        <a asp-action="Create" class="btn btn-primary">Log a catch</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr>
+                    <th>When</th>
+                    <th>Fish</th>
+                    <th>Bait / spot</th>
+                    <th>NOAA conditions</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var c in Model.Catches)
+                {
+                    <tr>
+                        <td class="text-nowrap">@c.CaughtAt.ToString("ddd MMM d")<br /><span class="text-muted">@c.CaughtAt.ToString("h:mm tt")</span></td>
+                        <td>
+                            <strong>@c.Species</strong>
+                            @if (c.Released) { <span class="badge text-bg-light border">Released</span> }
+                            <br />
+                            <span class="text-muted">
+                                @(c.WeightLb is null ? "" : $"{c.WeightLb:0.#} lb")
+                                @(c.LengthIn is null ? "" : $" · {c.LengthIn:0.#} in")
+                            </span>
+                        </td>
+                        <td>@c.Bait<br /><span class="text-muted">@c.SpotName</span></td>
+                        <td>
+                            @if (c.TideStage != null) { <span class="cc-chip">Tide: @c.TideStage</span> }
+                            @if (c.PressureTrend != null) { <span class="cc-chip">Barometer: @c.PressureTrend</span> }
+                            @if (c.WaterTempF != null) { <span class="cc-chip">Water @($"{c.WaterTempF:0.#}")°F</span> }
+                            @if (c.AirTempF != null) { <span class="cc-chip">Air @($"{c.AirTempF:0}")°F</span> }
+                            @if (c.WindMph != null) { <span class="cc-chip">Wind @($"{c.WindMph:0}") mph</span> }
+                            @if (!string.IsNullOrEmpty(c.Sky)) { <span class="cc-chip">@c.Sky</span> }
+                            @if (c.TideStage == null && c.PressureTrend == null && c.WaterTempF == null && c.AirTempF == null)
+                            {
+                                <span class="text-muted small">@(c.NoaaSource ?? "No conditions recorded")</span>
+                            }
+                        </td>
+                        <td class="text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@c.Id">Edit</a> |
+                            <a asp-action="Details" asp-route-id="@c.Id">Details</a> |
+                            <a asp-action="Delete" asp-route-id="@c.Id">Delete</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

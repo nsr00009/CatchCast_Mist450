@@ -1,0 +1,14 @@
+@model FishCatch
+@{
+    ViewData["Title"] = "Delete catch";
+}
+
+<h1>Delete this catch?</h1>
+<p class="text-danger">This can't be undone.</p>
+<partial name="_Summary" model="Model" />
+
+<form asp-action="Delete" method="post" class="d-flex gap-3">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

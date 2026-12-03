@@ -1,0 +1,52 @@
+@model List<Offer>
+@{
+    ViewData["Title"] = "Partners";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="mb-0">Partner listings</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Add listing</a>
+</div>
+<p class="text-muted">Local businesses pay to appear on the Conditions page. Each listing shows only when the NOAA forecast matches its "Show when" trigger.</p>
+
+<form asp-action="Index" method="get" class="d-flex gap-2 mb-3" style="max-width: 520px">
+    <input name="searchString" value="@ViewData["SearchString"]" class="form-control" placeholder="Search business, listing or category" />
+    <button type="submit" class="btn btn-outline-primary">Search</button>
+</form>
+
+<div class="table-responsive">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>Business</th>
+                <th>Listing</th>
+                <th>Category</th>
+                <th>Show when</th>
+                <th>Promo code</th>
+                <th>Active</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var o in Model)
+            {
+                <tr>
+                    <td>@o.Business</td>
+                    <td>@o.Title</td>
+                    <td>@o.Category</td>
+                    <td>@o.Trigger.DisplayName()</td>
+                    <td>@o.PromoCode</td>
+                    <td>@(o.Active ? "Yes" : "No")</td>
+                    <td class="text-nowrap">
+                        <a asp-action="Edit" asp-route-id="@o.Id">Edit</a> |
+                        <a asp-action="Delete" asp-route-id="@o.Id">Delete</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+@if (Model.Count == 0)
+{
+    <p class="text-muted">No listings found.</p>
+}

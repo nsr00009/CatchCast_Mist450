@@ -1,0 +1,145 @@
+@model ConditionsViewModel
+@{
+    ViewData["Title"] = "Fishing conditions";
+}
+
+<h1>Fishing conditions @(string.IsNullOrEmpty(Model.Place) ? "" : $"near {Model.Place}")</h1>
+
+<form asp-action="Index" method="get" class="row g-2 align-items-end mb-3 cc-panel">
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="Lat">Latitude</label>
+        <input asp-for="Lat" name="lat" class="form-control" step="any" />
+    </div>
+    <div class="col-6 col-md-3">
+        <label class="form-label" for="Lon">Longitude</label>
+        <input asp-for="Lon" name="lon" class="form-control" step="any" />
+    </div>
+    <div class="col-6 col-md-3 d-grid">
+        <button type="button" id="useLocation" class="btn btn-outline-secondary">Use my location</button>
+    </div>
+    <div class="col-6 col-md-3 d-grid">
+        <button type="submit" class="btn btn-primary">Get conditions</button>
+    </div>
+</form>
+
+@foreach (var e in Model.Errors)
+{
+    <div class="alert alert-warning py-2">@e</div>
+}
+@foreach (var a in Model.Alerts)
+{
+    <div class="alert alert-danger py-2"><strong>NWS alert:</strong> @a</div>
+}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="cc-panel h-100">
+            <h2 class="h5">Right now</h2>
+            @if (Model.Now is { } w)
+            {
+                <div class="cc-stats">
+                    <div><span>Air</span><strong>@($"{w.AirTempF:0}")°F</strong></div>
+                    <div><span>Wind</span><strong>@($"{w.WindMph:0}") mph @w.WindDir</strong></div>
+                    <div><span>Barometer</span><strong>@($"{w.PressureInHg:0.00}") in</strong><em>@(w.PressureTrend ?? "trend n/a")</em></div>
+                    <div><span>Sky</span><strong>@w.Sky</strong></div>
+                </div>
+                <p class="small text-muted mb-0">NWS station @w.StationId, observed @w.Time.ToLocalTime().ToString("h:mm tt")</p>
+            }
+            else
+            {
+                <p class="text-muted">No recent observation found.</p>
+            }
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="cc-panel h-100">
+            <h2 class="h5">Water and tides</h2>
+            <div class="cc-stats">
+                <div><span>Water temp</span><strong>@(Model.WaterTemp is null ? "n/a" : $"{Model.WaterTemp:0.#}°F")</strong></div>
+                <div><span>Tide now</span><strong>@(Model.TideStage ?? "n/a")</strong></div>
+            </div>
+            @if (Model.Tides.Count > 0)
+            {
+                <table class="table table-sm mb-1">
+                    @foreach (var t in Model.Tides.Take(6))
+                    {
+                        <tr><td>@t.Time.ToString("ddd h:mm tt")</td><td>@t.Type</td><td class="text-end">@($"{t.HeightFt:0.0}") ft</td></tr>
+                    }
+                </table>
+            }
+            <p class="small text-muted mb-0">
+                @if (Model.TideStation != null) { <text>Tides: CO-OPS @Model.TideStation.Name (@Model.TideStation.Miles mi away).</text> }
+                @if (Model.WaterStation != null) { <text> Water temp: @Model.WaterStation.Name (@Model.WaterStation.Miles mi).</text> }
+                @if (Model.TideStation == null) { <text>No NOAA tide station within 60 miles (normal for lakes and rivers).</text> }
+            </p>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4">7-day fishing outlook</h2>
+@if (Model.BestWind != null)
+{
+    <p class="text-muted small">Scores are personalized: your log shows you catch the most fish in <strong>@Model.BestWind</strong> wind.</p>
+}
+<div class="cc-outlook mb-4">
+    @foreach (var p in Model.Outlook)
+    {
+        <div class="cc-period">
+            <div class="d-flex justify-content-between">
+                <strong>@p.Period.Name</strong>
+                <span class="cc-label @("cc-" + p.Label.ToLowerInvariant())">@p.Label</span>
+            </div>
+            <div class="cc-meter"><div style="width:@(p.Score)%"></div></div>
+            <div class="small">@p.Period.ShortForecast</div>
+            <div class="small text-muted">@p.Period.TemperatureF°F · @p.Period.Wind @p.Period.WindDirection · @p.Period.RainChance% rain</div>
+            <ul class="small mb-0 ps-3">
+                @foreach (var r in p.Reasons) { <li>@r</li> }
+            </ul>
+        </div>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <h2 class="h4">What to bring</h2>
+        @foreach (var tip in Model.Tips)
+        {
+            <div class="cc-panel mb-2">
+                <strong>@tip.Title</strong>
+                <div class="small">@tip.Detail</div>
+            </div>
+        }
+    </div>
+    <div class="col-lg-5">
+        <h2 class="h4">Local deals for these conditions</h2>
+        @if (Model.Offers.Count == 0)
+        {
+            <p class="text-muted">No partner listings match today's weather. <a asp-controller="Offers" asp-action="Index">Manage listings</a></p>
+        }
+        @foreach (var o in Model.Offers)
+        {
+            <div class="cc-panel cc-offer mb-2">
+                <span class="cc-sponsored">Sponsored · @o.Trigger.DisplayName()</span>
+                <strong>@o.Title</strong>
+                <div class="small">@o.Business @(string.IsNullOrEmpty(o.Category) ? "" : $"· {o.Category}")</div>
+                @if (!string.IsNullOrEmpty(o.PromoCode)) { <div class="small">Code: <strong>@o.PromoCode</strong></div> }
+                @if (!string.IsNullOrEmpty(o.Url)) { <a href="@o.Url" target="_blank" rel="noopener">Visit</a> }
+            </div>
+        }
+    </div>
+</div>
+
+<p class="small text-muted mt-4">Data: NOAA National Weather Service API (forecast, observations, alerts) and NOAA CO-OPS Tides &amp; Currents API (tide predictions, water temperature).</p>
+
+@section Scripts {
+    <script>
+        document.getElementById('useLocation').addEventListener('click', () => {
+            if (!navigator.geolocation) return;
+            navigator.geolocation.getCurrentPosition(p => {
+                document.getElementById('Lat').value = p.coords.latitude.toFixed(4);
+                document.getElementById('Lon').value = p.coords.longitude.toFixed(4);
+                document.querySelector('form').submit();
+            });
+        });
+    </script>
+}

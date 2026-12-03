@@ -1,0 +1,27 @@
+<script>
+    (function () {
+        const lat = document.getElementById('Latitude');
+        const lon = document.getElementById('Longitude');
+        const status = document.getElementById('locStatus');
+
+        document.getElementById('useLocation').addEventListener('click', () => {
+            if (!navigator.geolocation) { status.textContent = 'Your browser cannot share location.'; return; }
+            status.textContent = 'Finding you...';
+            navigator.geolocation.getCurrentPosition(
+                p => { lat.value = p.coords.latitude.toFixed(4); lon.value = p.coords.longitude.toFixed(4); status.textContent = 'Location filled in.'; },
+                () => { status.textContent = 'Could not get your location. Type the coordinates instead.'; });
+        });
+
+        const pick = document.getElementById('spotPick');
+        if (pick) {
+            pick.addEventListener('change', () => {
+                const o = pick.selectedOptions[0];
+                if (!o.value) return;
+                document.getElementById('SpotName').value = o.value;
+                lat.value = o.dataset.lat;
+                lon.value = o.dataset.lon;
+                document.getElementById('Freshwater').checked = o.dataset.fresh === '1';
+            });
+        }
+    })();
+</script>

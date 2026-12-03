@@ -1,0 +1,16 @@
+@model Offer
+@{
+    ViewData["Title"] = "Delete listing";
+}
+
+<h1>Delete this listing?</h1>
+<div class="cc-panel cc-offer mb-3" style="max-width: 520px">
+    <span class="cc-sponsored">Shows when: @Model.Trigger.DisplayName()</span>
+    <strong>@Model.Title</strong>
+    <div class="small">@Model.Business @(string.IsNullOrEmpty(Model.Category) ? "" : $"· {Model.Category}")</div>
+</div>
+<form asp-action="Delete" method="post" class="d-flex gap-3">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-link">Cancel</a>
+</form>

@@ -1,0 +1,21 @@
+@model FishCatch
+@{
+    ViewData["Title"] = "Log a catch";
+    ViewData["FetchDefault"] = true;
+}
+
+<h1>Log a catch</h1>
+<p class="text-muted">When you save, CatchCast looks up NOAA weather, barometer, water temperature and tide for the time and place you enter.</p>
+
+<form asp-action="Create" method="post" class="cc-panel" style="max-width: 780px">
+    <partial name="_Form" model="Model" view-data="ViewData" />
+    <div class="d-flex gap-2 mt-3">
+        <button type="submit" class="btn btn-primary">Save catch</button>
+        <a asp-action="Index" class="btn btn-link">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    @{ await Html.RenderPartialAsync("_ValidationScriptsPartial"); }
+    <partial name="_FormScripts" />
+}
